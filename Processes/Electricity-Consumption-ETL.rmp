@@ -318,7 +318,14 @@
             <parameter key="keep_all_columns" value="true"/>
             <parameter key="default_time_zone" value="Europe/Budapest"/>
           </operator>
-          <operator activated="true" class="blending:set_role" compatibility="12.2.002" expanded="true" height="82" name="Set Role" width="90" x="782" y="289">
+          <operator activated="true" class="order_attributes" compatibility="12.2.002" expanded="true" height="82" name="Reorder Attributes" width="90" x="715" y="289">
+            <parameter key="sort_mode" value="user specified"/>
+            <parameter key="attribute_ordering" value="date|daily_solar_mwh|daily_wind_mwh|precipitation_sum|sunshine_hours|temperature_2m_mean|wind_speed_10m_max|is_weekend|daily_load_mwh"/>
+            <parameter key="use_regular_expressions" value="false"/>
+            <parameter key="handle_unmatched" value="append"/>
+            <parameter key="sort_direction" value="ascending"/>
+          </operator>
+          <operator activated="true" class="blending:set_role" compatibility="12.2.002" expanded="true" height="82" name="Set Role" width="90" x="916" y="136">
             <list key="set_roles">
               <parameter key="daily_load_mwh" value="label"/>
               <parameter key="daily_solar_mwh" value="regular"/>
@@ -335,7 +342,8 @@
           <connect from_op="Sunshine_hours" from_port="table output" to_op="Is_weekend" to_port="table input"/>
           <connect from_op="Is_weekend" from_port="table output" to_op="Date to day" to_port="example set input"/>
           <connect from_op="Date to day" from_port="example set output" to_op="Day to Bool" to_port="table input"/>
-          <connect from_op="Day to Bool" from_port="table output" to_op="Set Role" to_port="example set input"/>
+          <connect from_op="Day to Bool" from_port="table output" to_op="Reorder Attributes" to_port="example set input"/>
+          <connect from_op="Reorder Attributes" from_port="example set output" to_op="Set Role" to_port="example set input"/>
           <connect from_op="Set Role" from_port="example set output" to_port="out 1"/>
           <portSpacing port="source_in 1" spacing="0"/>
           <portSpacing port="source_in 2" spacing="0"/>
