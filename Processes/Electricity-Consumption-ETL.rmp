@@ -80,7 +80,45 @@
           <portSpacing port="sink_out 3" spacing="0"/>
         </process>
       </operator>
-      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="103" name="Clean OPSD" width="90" x="246" y="34">
+      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Clean Open-Mateo" width="90" x="246" y="238">
+        <process expanded="true">
+          <operator activated="true" class="multiply" compatibility="12.2.002" expanded="true" height="82" name="Multiply (2)" width="90" x="112" y="34"/>
+          <operator activated="true" class="remove_duplicates" compatibility="12.2.002" expanded="true" height="103" name="Remove Duplicates" width="90" x="313" y="34">
+            <parameter key="attribute_filter_type" value="all"/>
+            <parameter key="attribute" value=""/>
+            <parameter key="attributes" value=""/>
+            <parameter key="use_except_expression" value="false"/>
+            <parameter key="value_type" value="attribute_value"/>
+            <parameter key="use_value_type_exception" value="false"/>
+            <parameter key="except_value_type" value="time"/>
+            <parameter key="block_type" value="attribute_block"/>
+            <parameter key="use_block_type_exception" value="false"/>
+            <parameter key="except_block_type" value="value_matrix_row_start"/>
+            <parameter key="invert_selection" value="false"/>
+            <parameter key="include_special_attributes" value="false"/>
+            <parameter key="treat_missing_values_as_duplicates" value="false"/>
+          </operator>
+          <operator activated="true" class="filter_examples" compatibility="12.2.002" expanded="true" height="103" name="Remove" width="90" x="514" y="34">
+            <parameter key="parameter_expression" value=""/>
+            <parameter key="condition_class" value="custom_filters"/>
+            <parameter key="invert_filter" value="false"/>
+            <list key="filters_list">
+              <parameter key="filters_entry_key" value="time.ne.10/01/2020"/>
+            </list>
+            <parameter key="filters_logic_and" value="true"/>
+            <parameter key="filters_check_metadata" value="true"/>
+          </operator>
+          <connect from_port="in 1" to_op="Multiply (2)" to_port="input"/>
+          <connect from_op="Multiply (2)" from_port="output 1" to_op="Remove Duplicates" to_port="example set input"/>
+          <connect from_op="Remove Duplicates" from_port="example set output" to_op="Remove" to_port="example set input"/>
+          <connect from_op="Remove" from_port="example set output" to_port="out 1"/>
+          <portSpacing port="source_in 1" spacing="0"/>
+          <portSpacing port="source_in 2" spacing="0"/>
+          <portSpacing port="sink_out 1" spacing="0"/>
+          <portSpacing port="sink_out 2" spacing="0"/>
+        </process>
+      </operator>
+      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Clean OPSD" width="90" x="246" y="34">
         <process expanded="true">
           <operator activated="true" class="multiply" compatibility="12.2.002" expanded="true" height="103" name="Multiply" width="90" x="45" y="34"/>
           <operator activated="true" class="blending:select_attributes" compatibility="12.2.002" expanded="true" height="82" name="Select Main Attributes" width="90" x="45" y="187">
@@ -221,22 +259,354 @@
           <portSpacing port="source_in 2" spacing="0"/>
           <portSpacing port="sink_out 1" spacing="0"/>
           <portSpacing port="sink_out 2" spacing="0"/>
-          <portSpacing port="sink_out 3" spacing="0"/>
         </process>
       </operator>
-      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="68" name="Clean Open-Mateo" width="90" x="246" y="238">
+      <operator activated="true" class="concurrency:join" compatibility="12.2.002" expanded="true" height="82" name="Join (2)" width="90" x="447" y="136">
+        <parameter key="remove_double_attributes" value="true"/>
+        <parameter key="join_type" value="inner"/>
+        <parameter key="use_id_attribute_as_key" value="false"/>
+        <list key="key_attributes">
+          <parameter key="date" value="time"/>
+        </list>
+        <parameter key="keep_both_join_attributes" value="false"/>
+      </operator>
+      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Transform &amp; Roles" width="90" x="648" y="136">
         <process expanded="true">
+          <operator activated="true" class="blending:rename" compatibility="12.2.002" expanded="true" height="82" name="Rename" width="90" x="112" y="34">
+            <list key="rename attributes">
+              <parameter key="precipitation_sum (mm)" value="precipitation_sum"/>
+              <parameter key="sunshine_duration (s)" value="sunshine_duration"/>
+              <parameter key="temperature_2m_mean (°C)" value="temperature_2m_mean"/>
+              <parameter key="wind_speed_10m_max (km/h)" value="wind_speed_10m_max"/>
+            </list>
+            <parameter key="from_attribute" value=""/>
+            <parameter key="to_attribute" value=""/>
+          </operator>
+          <operator activated="true" class="blending:generate_columns" compatibility="12.2.002" expanded="true" height="82" name="Sunshine_hours" width="90" x="112" y="289">
+            <list key="function_descriptions">
+              <parameter key="sunshine_hours" value="sunshine_duration / 3600"/>
+            </list>
+            <parameter key="keep_all_columns" value="true"/>
+            <parameter key="default_time_zone" value="Europe/Budapest"/>
+          </operator>
+          <operator activated="true" class="blending:generate_columns" compatibility="12.2.002" expanded="true" height="82" name="Is_weekend" width="90" x="380" y="34">
+            <list key="function_descriptions">
+              <parameter key="is_weekend" value="date"/>
+            </list>
+            <parameter key="keep_all_columns" value="true"/>
+            <parameter key="default_time_zone" value="Europe/Budapest"/>
+          </operator>
+          <operator activated="true" class="date_to_numerical" compatibility="12.2.002" expanded="true" height="82" name="Date to day" width="90" x="380" y="289">
+            <parameter key="attribute_name" value="is_weekend"/>
+            <parameter key="time_unit" value="day"/>
+            <parameter key="millisecond_relative_to" value="second"/>
+            <parameter key="second_relative_to" value="minute"/>
+            <parameter key="minute_relative_to" value="hour"/>
+            <parameter key="hour_relative_to" value="day"/>
+            <parameter key="day_relative_to" value="week"/>
+            <parameter key="week_relative_to" value="year"/>
+            <parameter key="month_relative_to" value="year"/>
+            <parameter key="quarter_relative_to" value="year"/>
+            <parameter key="half_year_relative_to" value="year"/>
+            <parameter key="year_relative_to" value="era"/>
+            <parameter key="keep_old_attribute" value="false"/>
+          </operator>
+          <operator activated="true" class="blending:generate_columns" compatibility="12.2.002" expanded="true" height="82" name="Day to Bool" width="90" x="648" y="34">
+            <list key="function_descriptions">
+              <parameter key="is_weekend" value="if(is_weekend  == 1 || is_weekend == 7, true, false)"/>
+            </list>
+            <parameter key="keep_all_columns" value="true"/>
+            <parameter key="default_time_zone" value="Europe/Budapest"/>
+          </operator>
+          <operator activated="true" class="blending:set_role" compatibility="12.2.002" expanded="true" height="82" name="Set Role" width="90" x="782" y="289">
+            <list key="set_roles">
+              <parameter key="daily_load_mwh" value="label"/>
+              <parameter key="daily_solar_mwh" value="regular"/>
+              <parameter key="daily_wind_mwh" value="regular"/>
+              <parameter key="precipitation_sum" value="regular"/>
+              <parameter key="sunshine_hours" value="regular"/>
+              <parameter key="temperature_2m_mean" value="regular"/>
+              <parameter key="wind_speed_10m_max" value="regular"/>
+              <parameter key="date" value="id"/>
+            </list>
+          </operator>
+          <connect from_port="in 1" to_op="Rename" to_port="example set input"/>
+          <connect from_op="Rename" from_port="example set output" to_op="Sunshine_hours" to_port="table input"/>
+          <connect from_op="Sunshine_hours" from_port="table output" to_op="Is_weekend" to_port="table input"/>
+          <connect from_op="Is_weekend" from_port="table output" to_op="Date to day" to_port="example set input"/>
+          <connect from_op="Date to day" from_port="example set output" to_op="Day to Bool" to_port="table input"/>
+          <connect from_op="Day to Bool" from_port="table output" to_op="Set Role" to_port="example set input"/>
+          <connect from_op="Set Role" from_port="example set output" to_port="out 1"/>
           <portSpacing port="source_in 1" spacing="0"/>
+          <portSpacing port="source_in 2" spacing="0"/>
           <portSpacing port="sink_out 1" spacing="0"/>
+          <portSpacing port="sink_out 2" spacing="0"/>
+        </process>
+      </operator>
+      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Quality gates" width="90" x="849" y="136">
+        <process expanded="true">
+          <operator activated="true" class="blending:select_attributes" compatibility="12.2.002" expanded="true" height="82" name="Select All Attributes" width="90" x="45" y="85">
+            <parameter key="type" value="include attributes"/>
+            <parameter key="attribute_filter_type" value="a subset"/>
+            <parameter key="select_attribute" value=""/>
+            <parameter key="select_subset" value="␞daily_load_mwh␞daily_solar_mwh␞daily_wind_mwh␞date␞is_weekend␞precipitation_sum␞sunshine_hours␞temperature_2m_mean␞wind_speed_10m_max"/>
+            <parameter key="also_apply_to_special_attributes_(id,_label..)" value="false"/>
+          </operator>
+          <operator activated="true" class="multiply" compatibility="12.2.002" expanded="true" height="145" name="Multiply (3)" width="90" x="45" y="289"/>
+          <operator activated="true" class="aggregate" compatibility="12.2.002" expanded="true" height="82" name="Aggregate" width="90" x="313" y="544">
+            <parameter key="use_default_aggregation" value="false"/>
+            <parameter key="attribute_filter_type" value="all"/>
+            <parameter key="attribute" value=""/>
+            <parameter key="attributes" value=""/>
+            <parameter key="use_except_expression" value="false"/>
+            <parameter key="value_type" value="attribute_value"/>
+            <parameter key="use_value_type_exception" value="false"/>
+            <parameter key="except_value_type" value="time"/>
+            <parameter key="block_type" value="attribute_block"/>
+            <parameter key="use_block_type_exception" value="false"/>
+            <parameter key="except_block_type" value="value_matrix_row_start"/>
+            <parameter key="invert_selection" value="false"/>
+            <parameter key="include_special_attributes" value="false"/>
+            <parameter key="default_aggregation_function" value="average"/>
+            <list key="aggregation_attributes">
+              <parameter key="daily_load_mwh" value="minimum"/>
+            </list>
+            <parameter key="group_by_attributes" value=""/>
+            <parameter key="count_all_combinations" value="false"/>
+            <parameter key="only_distinct" value="false"/>
+            <parameter key="ignore_missings" value="true"/>
+          </operator>
+          <operator activated="true" class="extract_macro" compatibility="12.2.002" expanded="true" height="68" name="Min Daily load" width="90" x="514" y="544">
+            <parameter key="macro" value="min_load"/>
+            <parameter key="macro_type" value="data_value"/>
+            <parameter key="statistics" value="average"/>
+            <parameter key="attribute_name" value="minimum(daily_load_mwh)"/>
+            <parameter key="example_index" value="1"/>
+            <list key="additional_macros"/>
+          </operator>
+          <operator activated="true" class="branch" compatibility="12.2.002" expanded="true" height="82" name="Cheack min load" width="90" x="782" y="544">
+            <parameter key="condition_type" value="expression"/>
+            <parameter key="expression" value="parse(%{min_load}) &gt;= 0"/>
+            <parameter key="io_object" value="ANOVAMatrix"/>
+            <parameter key="return_inner_output" value="true"/>
+            <process expanded="true">
+              <connect from_port="condition" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+            <process expanded="true">
+              <operator activated="true" class="throw_exception" compatibility="12.2.002" expanded="true" height="82" name="Throw Exception (5)" width="90" x="179" y="85">
+                <parameter key="message" value="Error: Invalid minimum daily load (mwh)"/>
+              </operator>
+              <connect from_port="condition" to_op="Throw Exception (5)" to_port="through 1"/>
+              <connect from_op="Throw Exception (5)" from_port="through 1" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+          </operator>
+          <operator activated="true" class="aggregate" compatibility="12.2.002" expanded="true" height="82" name="Count unique rows" width="90" x="313" y="391">
+            <parameter key="use_default_aggregation" value="false"/>
+            <parameter key="attribute_filter_type" value="all"/>
+            <parameter key="attribute" value=""/>
+            <parameter key="attributes" value=""/>
+            <parameter key="use_except_expression" value="false"/>
+            <parameter key="value_type" value="attribute_value"/>
+            <parameter key="use_value_type_exception" value="false"/>
+            <parameter key="except_value_type" value="time"/>
+            <parameter key="block_type" value="attribute_block"/>
+            <parameter key="use_block_type_exception" value="false"/>
+            <parameter key="except_block_type" value="value_matrix_row_start"/>
+            <parameter key="invert_selection" value="false"/>
+            <parameter key="include_special_attributes" value="false"/>
+            <parameter key="default_aggregation_function" value="average"/>
+            <list key="aggregation_attributes">
+              <parameter key="date" value="count"/>
+            </list>
+            <parameter key="group_by_attributes" value="date"/>
+            <parameter key="count_all_combinations" value="false"/>
+            <parameter key="only_distinct" value="false"/>
+            <parameter key="ignore_missings" value="true"/>
+          </operator>
+          <operator activated="true" class="extract_macro" compatibility="12.2.002" expanded="true" height="68" name="Max rows" width="90" x="514" y="391">
+            <parameter key="macro" value="max_rows"/>
+            <parameter key="macro_type" value="statistics"/>
+            <parameter key="statistics" value="max"/>
+            <parameter key="attribute_name" value="count(date)"/>
+            <parameter key="attribute_value" value="1"/>
+            <list key="additional_macros"/>
+          </operator>
+          <operator activated="true" class="branch" compatibility="12.2.002" expanded="true" height="103" name="Check Duplicated" width="90" x="782" y="340">
+            <parameter key="condition_type" value="expression"/>
+            <parameter key="expression" value="parse(%{max_rows}) == 1"/>
+            <parameter key="io_object" value="ANOVAMatrix"/>
+            <parameter key="return_inner_output" value="true"/>
+            <process expanded="true">
+              <connect from_port="input 1" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+            <process expanded="true">
+              <operator activated="true" class="throw_exception" compatibility="12.2.002" expanded="true" height="82" name="Throw Exception (3)" width="90" x="246" y="85">
+                <parameter key="message" value="Error: There are duplicated row(s)"/>
+              </operator>
+              <connect from_port="input 1" to_op="Throw Exception (3)" to_port="through 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+          </operator>
+          <operator activated="true" class="filter_examples" compatibility="12.2.002" expanded="true" height="103" name="Filter" width="90" x="313" y="238">
+            <parameter key="parameter_expression" value=""/>
+            <parameter key="condition_class" value="custom_filters"/>
+            <parameter key="invert_filter" value="false"/>
+            <list key="filters_list">
+              <parameter key="filters_entry_key" value="daily_load_mwh.is_missing."/>
+            </list>
+            <parameter key="filters_logic_and" value="true"/>
+            <parameter key="filters_check_metadata" value="true"/>
+          </operator>
+          <operator activated="true" class="extract_macro" compatibility="12.2.002" expanded="true" height="68" name="Missing label" width="90" x="514" y="187">
+            <parameter key="macro" value="missing_label"/>
+            <parameter key="macro_type" value="statistics"/>
+            <parameter key="statistics" value="unknown"/>
+            <parameter key="attribute_name" value="daily_load_mwh"/>
+            <parameter key="example_index" value="1"/>
+            <list key="additional_macros"/>
+          </operator>
+          <operator activated="true" class="branch" compatibility="12.2.002" expanded="true" height="103" name="Check missing labels" width="90" x="782" y="187">
+            <parameter key="condition_type" value="expression"/>
+            <parameter key="condition_value" value="parse(%{missing_cnt}) == 0"/>
+            <parameter key="expression" value="parse(%{missing_label}) == 0"/>
+            <parameter key="io_object" value="ANOVAMatrix"/>
+            <parameter key="return_inner_output" value="true"/>
+            <process expanded="true">
+              <connect from_port="input 1" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+            <process expanded="true">
+              <operator activated="true" class="throw_exception" compatibility="12.2.002" expanded="true" height="82" name="Throw Exception (2)" width="90" x="246" y="85">
+                <parameter key="message" value="Error: Missing label"/>
+              </operator>
+              <connect from_port="input 1" to_op="Throw Exception (2)" to_port="through 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+          </operator>
+          <operator activated="true" class="extract_macro" compatibility="12.2.002" expanded="true" height="68" name="Row count" width="90" x="514" y="34">
+            <parameter key="macro" value="row_count"/>
+            <parameter key="macro_type" value="number_of_examples"/>
+            <parameter key="statistics" value="average"/>
+            <parameter key="attribute_name" value=""/>
+            <list key="additional_macros"/>
+          </operator>
+          <operator activated="true" class="branch" compatibility="12.2.002" expanded="true" height="103" name="Check Row count" width="90" x="782" y="34">
+            <parameter key="condition_type" value="expression"/>
+            <parameter key="expression" value="parse(%{row_count}) &lt;= 274"/>
+            <parameter key="io_object" value="ANOVAMatrix"/>
+            <parameter key="return_inner_output" value="true"/>
+            <process expanded="true">
+              <connect from_port="input 1" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+            <process expanded="true">
+              <operator activated="true" class="throw_exception" compatibility="12.2.002" expanded="true" height="82" name="Throw Exception" width="90" x="179" y="85">
+                <parameter key="message" value="Error: dataset didn't go through quality gates"/>
+              </operator>
+              <connect from_port="input 1" to_op="Throw Exception" to_port="through 1"/>
+              <connect from_op="Throw Exception" from_port="through 1" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+          </operator>
+          <operator activated="true" class="branch" compatibility="12.2.002" expanded="true" height="166" name="Branch" width="90" x="983" y="187">
+            <parameter key="condition_type" value="expression"/>
+            <parameter key="expression" value="1 == 1"/>
+            <parameter key="io_object" value="ANOVAMatrix"/>
+            <parameter key="return_inner_output" value="true"/>
+            <process expanded="true">
+              <connect from_port="input 1" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="source_input 3" spacing="0"/>
+              <portSpacing port="source_input 4" spacing="0"/>
+              <portSpacing port="source_input 5" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+            <process expanded="true">
+              <operator activated="true" class="throw_exception" compatibility="12.2.002" expanded="true" height="82" name="Throw Exception (4)" width="90" x="246" y="85">
+                <parameter key="message" value="Error"/>
+              </operator>
+              <connect from_port="input 1" to_op="Throw Exception (4)" to_port="through 1"/>
+              <connect from_op="Throw Exception (4)" from_port="through 1" to_port="input 1"/>
+              <portSpacing port="source_condition" spacing="0"/>
+              <portSpacing port="source_input 1" spacing="0"/>
+              <portSpacing port="source_input 2" spacing="0"/>
+              <portSpacing port="source_input 3" spacing="0"/>
+              <portSpacing port="source_input 4" spacing="0"/>
+              <portSpacing port="source_input 5" spacing="0"/>
+              <portSpacing port="sink_input 1" spacing="0"/>
+              <portSpacing port="sink_input 2" spacing="0"/>
+            </process>
+          </operator>
+          <connect from_port="in 1" to_op="Select All Attributes" to_port="example set input"/>
+          <connect from_op="Select All Attributes" from_port="example set output" to_op="Multiply (3)" to_port="input"/>
+          <connect from_op="Multiply (3)" from_port="output 1" to_op="Row count" to_port="example set"/>
+          <connect from_op="Multiply (3)" from_port="output 2" to_op="Filter" to_port="example set input"/>
+          <connect from_op="Multiply (3)" from_port="output 3" to_op="Count unique rows" to_port="example set input"/>
+          <connect from_op="Multiply (3)" from_port="output 4" to_op="Aggregate" to_port="example set input"/>
+          <connect from_op="Aggregate" from_port="example set output" to_op="Min Daily load" to_port="example set"/>
+          <connect from_op="Min Daily load" from_port="example set" to_op="Cheack min load" to_port="condition"/>
+          <connect from_op="Cheack min load" from_port="input 1" to_op="Branch" to_port="input 4"/>
+          <connect from_op="Count unique rows" from_port="example set output" to_op="Max rows" to_port="example set"/>
+          <connect from_op="Max rows" from_port="example set" to_op="Check Duplicated" to_port="input 1"/>
+          <connect from_op="Check Duplicated" from_port="input 1" to_op="Branch" to_port="input 3"/>
+          <connect from_op="Filter" from_port="example set output" to_op="Missing label" to_port="example set"/>
+          <connect from_op="Missing label" from_port="example set" to_op="Check missing labels" to_port="input 1"/>
+          <connect from_op="Check missing labels" from_port="input 1" to_op="Branch" to_port="input 2"/>
+          <connect from_op="Row count" from_port="example set" to_op="Check Row count" to_port="input 1"/>
+          <connect from_op="Check Row count" from_port="input 1" to_op="Branch" to_port="input 1"/>
+          <connect from_op="Branch" from_port="input 1" to_port="out 1"/>
+          <portSpacing port="source_in 1" spacing="0"/>
+          <portSpacing port="source_in 2" spacing="0"/>
+          <portSpacing port="sink_out 1" spacing="0"/>
+          <portSpacing port="sink_out 2" spacing="0"/>
         </process>
       </operator>
       <connect from_op="Load Data" from_port="out 1" to_op="Clean OPSD" to_port="in 1"/>
-      <connect from_op="Clean OPSD" from_port="out 1" to_port="result 1"/>
-      <connect from_op="Clean OPSD" from_port="out 2" to_port="result 2"/>
+      <connect from_op="Load Data" from_port="out 2" to_op="Clean Open-Mateo" to_port="in 1"/>
+      <connect from_op="Clean Open-Mateo" from_port="out 1" to_op="Join (2)" to_port="right"/>
+      <connect from_op="Clean OPSD" from_port="out 1" to_op="Join (2)" to_port="left"/>
+      <connect from_op="Join (2)" from_port="join" to_op="Transform &amp; Roles" to_port="in 1"/>
+      <connect from_op="Transform &amp; Roles" from_port="out 1" to_op="Quality gates" to_port="in 1"/>
+      <connect from_op="Quality gates" from_port="out 1" to_port="result 1"/>
       <portSpacing port="source_input 1" spacing="0"/>
       <portSpacing port="sink_result 1" spacing="0"/>
       <portSpacing port="sink_result 2" spacing="0"/>
-      <portSpacing port="sink_result 3" spacing="0"/>
     </process>
   </operator>
 </process>
