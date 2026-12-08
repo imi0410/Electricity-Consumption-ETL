@@ -9,7 +9,7 @@ Production-ready RapidMiner AI Studio ETL pipeline for daily electricity load fo
 - **Target Variable:** Daily electricity load (`daily_load_mwh`, `label` role).
 - **Pipeline Structure:** `Load Data` → `Clean OPSD` / `Clean Open-Meteo` → `Join (2)` → `Transform & Roles` → `Quality gates`.
 
-![Main ETL Process and Subprocesses](Docs/Images/full_process.png)
+![Main ETL Process and Subprocesses](Docs/Images/main-process.png)
 
 ## Data Sources & Feature Engineering
 
