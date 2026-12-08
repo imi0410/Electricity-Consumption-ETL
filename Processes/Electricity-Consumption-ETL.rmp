@@ -261,7 +261,7 @@
           <portSpacing port="sink_out 2" spacing="0"/>
         </process>
       </operator>
-      <operator activated="true" class="concurrency:join" compatibility="12.2.002" expanded="true" height="82" name="Join (2)" width="90" x="447" y="136">
+      <operator activated="true" class="concurrency:join" compatibility="12.2.002" expanded="true" height="82" name="Join (2)" width="90" x="380" y="136">
         <parameter key="remove_double_attributes" value="true"/>
         <parameter key="join_type" value="inner"/>
         <parameter key="use_id_attribute_as_key" value="false"/>
@@ -270,7 +270,7 @@
         </list>
         <parameter key="keep_both_join_attributes" value="false"/>
       </operator>
-      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Transform &amp; Roles" width="90" x="648" y="136">
+      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Transform &amp; Roles" width="90" x="581" y="136">
         <process expanded="true">
           <operator activated="true" class="blending:rename" compatibility="12.2.002" expanded="true" height="82" name="Rename" width="90" x="112" y="34">
             <list key="rename attributes">
@@ -343,7 +343,7 @@
           <portSpacing port="sink_out 2" spacing="0"/>
         </process>
       </operator>
-      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Quality gates" width="90" x="849" y="136">
+      <operator activated="true" class="subprocess" compatibility="12.2.002" expanded="true" height="82" name="Quality gates" width="90" x="782" y="136">
         <process expanded="true">
           <operator activated="true" class="blending:select_attributes" compatibility="12.2.002" expanded="true" height="82" name="Select All Attributes" width="90" x="45" y="85">
             <parameter key="type" value="include attributes"/>
