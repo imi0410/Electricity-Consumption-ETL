@@ -38,3 +38,12 @@ Automated checks built with `Branch` and `Process Failed` operators:
 │   ├── Images/
 │   └── report.md
 ├── Processes/
+```
+
+## How to Run
+
+1. Open **RapidMiner Studio / AI Studio** and attach or open the project folder as a local repository.
+2. Verify that the raw input files (`OPSD` CSV and `Open-Meteo` XLSX) are reachable via the paths configured in the `Load Data` subprocess.
+3. Open the main ETL process from the `processes/` directory.
+4. Execute the workflow using the **Run** button.
+5. At the end of the run, `Quality gates` validates the output conditions, and the resulting dataset is written to the target CSV file.
